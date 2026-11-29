@@ -21,6 +21,14 @@ CONFIG_VERSION_DIST="LumenWRT"
 # CONFIG_FEED_wwand is not set
 
 #####################################################################
+# Image Builder (standalone: carries every package this build compiled,
+# since our pinned feeds exist in no online repo). Used to produce product
+# images that add packages without recompiling (see docs/IMAGEBUILDER.md).
+#####################################################################
+CONFIG_IB=y
+CONFIG_IB_STANDALONE=y
+
+#####################################################################
 # Offload: PPE (wired, via the fw4 flowtable; enabled on first boot by the
 # target's 99-flow-offload) + NSS cores for Wi-Fi and the raw-IP modem path.
 # No ECM / qca-nss-drv / vendor NSS stack on this branch.

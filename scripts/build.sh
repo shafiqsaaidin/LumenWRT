@@ -145,6 +145,11 @@ build() {
 	cp -v bin/targets/qualcommax/ipq807x/*arcadyan_aw1000* "$OUT/"
 	# Build metadata listed in sha256sums (seed diff, feed revisions, version, profiles)
 	cp -v bin/targets/qualcommax/ipq807x/{sha256sums,*.buildinfo,profiles.json} "$OUT/" 2>/dev/null || true
+	# Image Builder + the rootfs overlay it doesn't contain: together with the
+	# manifest that's everything needed to rebuild this image (docs/IMAGEBUILDER.md)
+	cp -v bin/targets/qualcommax/ipq807x/*imagebuilder* "$OUT/" 2>/dev/null \
+		|| log "warning: no Image Builder in bin/ (CONFIG_IB off?)"
+	tar -C "$ROOT/files" --owner=0 --group=0 --sort=name -czf "$OUT/lumenwrt-files.tar.gz" .
 	log "Images in $OUT"
 }
 
