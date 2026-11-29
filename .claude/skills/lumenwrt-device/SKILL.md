@@ -24,7 +24,9 @@ Credentials are in `CLAUDE.local.md` (git-ignored). If a login fails, ask; don't
 
 ## Access and facts
 
-- SSH: `sshpass -p "$PW" ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR root@192.168.1.1 '<cmd>'`
+- SSH: key login, see `CLAUDE.local.md` (`ssh -i <key> -o IdentitiesOnly=yes -o BatchMode=yes ... root@192.168.1.1 '<cmd>'`).
+  Dropbear reads `/etc/dropbear/authorized_keys` (not `~/.ssh/`), kept across keep-settings sysupgrades;
+  a clean flash (`-n`) drops it.
 - qualcommax/ipq807x, aarch64_cortex-a53, ~865 MB RAM, UBI volumes kernel/rootfs/rootfs_data.
 - Modem: Quectel RG500Q-EA, USB 2c7c:0800 on bus 4-1 at 5 Gbps. QMI RawIP + QMAP
   → `wwan0` / `wwan0_1`. AT ports `/dev/ttyUSB2` (QModem uses it) and `ttyUSB3`.
