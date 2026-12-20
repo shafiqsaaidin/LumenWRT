@@ -73,4 +73,9 @@ entry; check the menu JSON `action.type` (only `view` needs a file).
 Expected outputs: `*-squashfs-sysupgrade.bin` (~23 MB, for devices already on
 OpenWrt), `*-squashfs-factory.ubi`, `*-initramfs-uImage.itb` (recovery via
 U-Boot TFTP), manifest, `*.buildinfo`, `profiles.json`, `sha256sums`.
+On ppe-nss also `*imagebuilder*.tar.zst` (standalone IB, artifact ~125 MB
+instead of ~60) and `lumenwrt-files.tar.gz` (overlay); check both are there
+(`tar -tzf lumenwrt-files.tar.gz | grep uci-defaults/99-lumenwrt`). Images
+made with that IB: same checks as above, plus a manifest diff against the CI
+image (`docs/IMAGEBUILDER.md`).
 Image names start with `lumenwrt-25.12-snapshot-...` (VERSION_DIST).

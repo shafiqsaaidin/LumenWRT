@@ -56,7 +56,8 @@ plus paid support. Consequences for engineering:
   by the user: boot ~20 s to init, both Wi-Fi bands up with NSS Wi-Fi offload,
   wwand autosetup → APN `diginet`, IPv4 internet over `wwand0` (qmi_wwan),
   LEDs right (green 5G = LTE, green signal), TTL rule active, CPU idle;
-  SMS / speed / reboot still to test). **TTL off (= flow offloading on) breaks
+  SMS send + receive tested 2026-11-28 via the lumen UI over wwand, speed
+  measured; reboot still to test). **TTL off (= flow offloading on) breaks
   LAN traffic over 5G**: flows enter the sw flowtable, PPE rejects them
   (ingress_not_switch_port), downloads stall at 0 B. wwand uses QMAP
   (`mux_id auto`: `wwan0` raw_ip+pass_through, virtual `wwand0` child);
@@ -87,6 +88,15 @@ plus paid support. Consequences for engineering:
   Licence audit of the resolved config: nothing non-commercial; only firmware
   blobs (nss-firmware, ath11k, ipq-wifi BDF) and adb lack PKG_LICENSE.
   First flash must be clean (`sysupgrade -n`), wired access ready (homelab).
+  Since b11c61f (2026-11-29, CI run 46205185509 green, artifact ~125 MB) CI also
+  builds a **standalone Image Builder** (`CONFIG_IB_STANDALONE`, carries every
+  compiled package, since our pinned feeds are in no online repo) plus
+  `lumenwrt-files.tar.gz` (the `files/` overlay): manifest + IB + overlay =
+  the same image without compiling (`docs/IMAGEBUILDER.md`). This is how
+  product images get built: IB + the proprietary UI `.apk` from the private
+  repo (noarch; kmods can't be added this way). Overlay tarball not yet
+  confirmed inside the artifact; IB-built images are new images (verify
+  before any flash).
   Day-to-day work on this line: skill `lumenwrt-ppe-nss`.
 
 ## Decisions (and why)
@@ -128,6 +138,8 @@ plus paid support. Consequences for engineering:
   Runs after patches; don't patch an overridden dir. Sparse clones live in
   `openwrt/.lumenwrt-src/`.
 - `scripts/build.sh prepare|build|all|menuconfig` — single entry point, used by CI
+- `docs/IMAGEBUILDER.md` (ppe-nss) — rebuild/extend the image with the CI Image Builder;
+  `docs/TESTING-ppe-nss.md` — post-flash test procedure
 - `.github/workflows/build.yml` — manual dispatch or `v*` tag (tag = GitHub Release)
 - `openwrt/`, `out/` — git-ignored build tree and images
 

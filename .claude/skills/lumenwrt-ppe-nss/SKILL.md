@@ -33,6 +33,16 @@ BUILD_DIR=openwrt-ppe scripts/build.sh prepare   # keep it apart from the main t
 gh workflow run build.yml --ref ppe-nss          # CI, ~80 min
 ```
 
+CI artifacts also hold the standalone Image Builder
+(`lumenwrt-imagebuilder-*-qualcommax-ipq807x.Linux-x86_64.tar.zst`) and
+`lumenwrt-files.tar.gz`. Rebuild without compiling: manifest packages +
+`FILES=<overlay>` (`docs/IMAGEBUILDER.md`); profile defaults missing from the
+manifest need `-name`. Extra noarch `.apk`s go into `ib/packages/` (IB signs
+with its own key); kmods only from the same CI run (vermagic). Product image
+= this IB + the private repo's UI package (`lumenwrt-ui`, scripts
+`mkapk.sh`/`build-image.sh` there). An IB image is a new image: full artifact
+checks (skill `lumenwrt-build`) before anyone flashes it.
+
 Bumping the base: pick a new SHA, re-pin every main feed to its last commit
 before that SHA's date (GitHub API `commits?sha=master&until=<date>`), re-pin
 the wwand feed, `prepare`, check the AW1000 device profile and wwand's
@@ -62,6 +72,20 @@ firmware changes (seen: `lte_band 1:3:7:28` left from ShiranekoWrt).
 Config changes to `lumenwrt`: `uci set ...; uci commit lumenwrt; reload_config`
 (`uci commit` alone does not apply). Wi-Fi: `uci commit wireless` then
 `(sleep 2; wifi reload radio0) &` so the SSH command returns first.
+
+Router-side facts the UI/API relies on:
+- `rpcd reload` = SIGHUP: rpcd re-execs and keeps sessions, so a new rpcd
+  plugin/ACL loads without logging anyone out.
+- Only busybox `passwd` (no `chpasswd`); password piped on stdin.
+- hostapd's ubus `get_clients` rates are 100× too high (its own bug) —
+  divide before showing link speed.
+- Per-Wi-Fi-client byte counters (hostapd/iwinfo, as LuCI's dashboard uses)
+  restart from zero on reconnect; wired clients have none.
+- SMS (send/receive) works through wwand (tested 2026-11-28). wwand has no
+  "delete all": delete by storage slot.
+- The router may run extra things installed by hand (lumen UI, collector,
+  xlite): see `CLAUDE.local.md` before offload or speed tests — xlite makes
+  LAN TCP terminate on the router (not forwarded).
 
 ## Known issues / findings (2026-11-28, AW1000)
 
