@@ -31,6 +31,9 @@ Credentials are in `CLAUDE.local.md` (git-ignored). If a login fails, ask; don't
 - Modem: Quectel RG500Q-EA, USB 2c7c:0800 on bus 4-1 at 5 Gbps. QMI RawIP + QMAP
   → `wwan0` / `wwan0_1`. AT ports `/dev/ttyUSB2` (QModem uses it) and `ttyUSB3`.
 - Package manager is **apk** (25.12). `kmod-*` from upstream feeds won't install.
+- The QModem paths below (`qmi_wwan_q`, `wwan`/`wwan0_1`, `qmodem_*`) are the
+  `main` line. On a **ppe-nss** image the modem is wwand (`wwan0`/`wwand0`,
+  upstream `qmi_wwan`): use skill `lumenwrt-ppe-nss` for its commands.
 
 ## Read-only health check
 
@@ -53,6 +56,19 @@ present, `ecm` module NOT loaded (that's by design while TTL is on); radios up
 with country MY; theme `/luci-static/aurora`; `wwan` (metric 11) + `wan`
 (defaultroute 0); `lumenwrt_aw1000.sh 4_1` running; LED colours per README
 (e.g. LTE + medium signal = blue 5G + blue signal).
+
+## Testing router-side changes without changing the router
+
+- UCI logic: copy `/etc/config/<pkg>` to `/tmp/x/` and use a cursor/`uci -c
+  /tmp/x` on the copy; compare `uci show` of the real config afterwards.
+- Shell scripts that would talk to the modem or netifd: put stub commands
+  first on `PATH` (`ubus`, `ifstatus`, `ifup`, `logger` that append to a
+  calls log and return canned JSON from state files), override paths and
+  timeouts by env, and run every scenario (success, no change, stuck,
+  never recovers). Only then run it for real, with the user's OK.
+- A live run that may drop the connection: run it on the router as one
+  script that writes a log file under /tmp, so the result survives if this
+  session loses internet meanwhile; SSH over the LAN/Wi-Fi stays up.
 
 ## Flashing (only with explicit OK)
 

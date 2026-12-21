@@ -69,6 +69,15 @@ Useful read-only AT: `AT+QCAINFO` (carrier aggregation), `AT+QENG="servingcell"`
 `"nr5g_disable_mode"`. Band locks live in the modem's NVRAM and survive
 firmware changes (seen: `lte_band 1:3:7:28` left from ShiranekoWrt).
 
+Not read-only (needs the user's OK, it drops the mobile connection briefly):
+`AT+CFUN=0`, wait ~3 s, `AT+CFUN=1` through `modem_at` = radio off/on, the
+carrier re-attaches and usually hands out a **new IPv4**. Tested 2026-12-21:
+new IP in ~8 s; wwand swapped the address in place (netifd `wwan0` stayed
+up, uptime not reset, so no iface hotplug runs: RPS mask and TTL rule were
+unaffected). Always send `CFUN=1` even if `CFUN=0` failed, then check
+`AT+CFUN?` = 1. Anything that waits (like this) must not run inside rpcd:
+start a background script and poll a status file.
+
 Config changes to `lumenwrt`: `uci set ...; uci commit lumenwrt; reload_config`
 (`uci commit` alone does not apply). Wi-Fi: `uci commit wireless` then
 `(sleep 2; wifi reload radio0) &` so the SSH command returns first.
@@ -84,8 +93,17 @@ Router-side facts the UI/API relies on:
 - SMS (send/receive) works through wwand (tested 2026-11-28). wwand has no
   "delete all": delete by storage slot.
 - The router may run extra things installed by hand (lumen UI, collector,
-  xlite): see `CLAUDE.local.md` before offload or speed tests — xlite makes
-  LAN TCP terminate on the router (not forwarded).
+  change-IP script, xlite): see `CLAUDE.local.md` before offload or speed
+  tests — xlite makes LAN TCP terminate on the router (not forwarded).
+- Syslog is a 128 KB RAM ring and xlite logs every proxied connection:
+  entries are gone within minutes. Read `logread` right after an action
+  (or write your own log file under /tmp) when you need the evidence.
+- WAN on this line: `network.wan` = Ethernet port `wan`, DHCP,
+  `defaultroute '0'`, no `wan6`; `wwan0` has no `metric` (= 0), so a WAN
+  default route can only be a backup (higher metric) unless `wwan0` gets a
+  metric (changing it re-dials the modem). netifd `reload` restarts only
+  interfaces whose config changed; an interface with `auto '0'` needs an
+  explicit `ifup`/`ifdown`.
 
 ## Known issues / findings (2026-11-28, AW1000)
 

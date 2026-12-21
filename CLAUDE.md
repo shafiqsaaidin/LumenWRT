@@ -97,6 +97,9 @@ plus paid support. Consequences for engineering:
   repo (noarch; kmods can't be added this way). Overlay tarball not yet
   confirmed inside the artifact; IB-built images are new images (verify
   before any flash).
+  2026-12-21: radio off/on (`AT+CFUN=0`/`1` via wwand `modem_at`) gives a
+  new carrier IPv4 in ~8 s without netifd taking `wwan0` down (tested live).
+  Syslog (128 KB) is flooded by xlite: logs of an action vanish in minutes.
   Day-to-day work on this line: skill `lumenwrt-ppe-nss`.
 
 ## Decisions (and why)
