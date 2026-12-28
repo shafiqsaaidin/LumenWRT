@@ -98,7 +98,11 @@ plus paid support. Consequences for engineering:
   run 46205185509's artifact (overlay tarball inside, checksums OK): the
   product image builds, manifest = public + UI package, and the image passes
   `sysupgrade -T` on the AW1000 (uploaded to /tmp, deleted, not flashed).
-  IB-built images are new images (verify before any flash).
+  IB-built images are new images (verify before any flash). 2026-12-28:
+  product images carry their own version (`LumenWRT X.Y.Z-rN`), CI-built in
+  the private repo; the router's own `lumenwrt-ttl` was the pre-d895d4c one
+  (TTL off => offloading on => 5G stalls) and was replaced by hand with the
+  repo version.
   2026-12-21: radio off/on (`AT+CFUN=0`/`1` via wwand `modem_at`) gives a
   new carrier IPv4 in ~8 s without netifd taking `wwan0` down (tested live).
   Syslog (128 KB) is flooded by xlite: logs of an action vanish in minutes.
